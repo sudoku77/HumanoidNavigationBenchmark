@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HNB · Example 01</title>
+  <style>
+    html, body, #app, #view { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background: #17212b; color: #f4f7fa; font: 14px system-ui, sans-serif; }
+    #view canvas { display: block; width: 100%; height: 100%; }
+    .panel { position: fixed; z-index: 2; background: rgba(20, 27, 35, .88); border: 1px solid #465362; border-radius: 8px; padding: 10px 12px; }
+    header { top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; }
+    header strong { margin-right: auto; }
+    button { color: inherit; background: transparent; border: 1px solid #667587; border-radius: 5px; padding: 5px 10px; cursor: pointer; }
+    #status { bottom: 12px; left: 12px; font-family: ui-monospace, monospace; }
+    #loading { inset: 0; display: grid; place-items: center; border: 0; border-radius: 0; }
+    #loading[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="view"></div>
+    <header class="panel"><strong>Humanoid Navigation Benchmark</strong><button id="reset">Reset</button><button id="pause">Pause / Resume</button></header>
+    <div id="status" class="panel">starting</div>
+    <div id="loading" class="panel">Loading MuJoCo, G1 and the navigation map…</div>
+  </div>
+  <script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}
+  </script>
+  <script>addEventListener("pagehide", () => navigator.sendBeacon(new URL("__close", location.href), "closed"), { once: true });</script>
+  <script type="module" src="../../js/main.js"></script>
+</body>
+</html>
