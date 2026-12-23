@@ -1,33 +1,274 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HNB · Example 01</title>
-  <style>
-    html, body, #app, #view { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-    body { background: #17212b; color: #f4f7fa; font: 14px system-ui, sans-serif; }
-    #view canvas { display: block; width: 100%; height: 100%; }
-    .panel { position: fixed; z-index: 2; background: rgba(20, 27, 35, .88); border: 1px solid #465362; border-radius: 8px; padding: 10px 12px; }
-    header { top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; }
-    header strong { margin-right: auto; }
-    button { color: inherit; background: transparent; border: 1px solid #667587; border-radius: 5px; padding: 5px 10px; cursor: pointer; }
-    #status { bottom: 12px; left: 12px; font-family: ui-monospace, monospace; }
-    #loading { inset: 0; display: grid; place-items: center; border: 0; border-radius: 0; }
-    #loading[hidden] { display: none; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Playground · Humanoid Mobility via Attention-based Contacts</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: the simulation fills the window; a slim control bar on top, readouts and the key
+     legend float in the lower corners, W A S D Q E buttons appear on touch screens.
+     Colors and fonts follow the project page (static/css/style.css), which is dark only. */
+  :root {
+    --bg: #0B0C0E;
+    --panel: rgba(21, 23, 26, 0.86);
+    --panel-line: #2E3238;
+    --fg: #F2EFE8;
+    --muted: #A3A7AE;
+    --accent: #FF5A47;
+    --ok: #4cc46a;              /* policy running */
+    --warn: #F2C14E;
+    --font-ui: 'Archivo', system-ui, sans-serif;
+    --font-data: 'JetBrains Mono', ui-monospace, monospace;
+    --radius: 8px;
+    color-scheme: dark;
+  }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); overflow: hidden; }
+  #app { position: relative; height: 100%; }
+  #view { position: absolute; inset: 0; }
+  #view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: var(--radius);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .bar {
+    position: absolute; top: 12px;
+    left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px;
+  }
+  .home {
+    display: flex; align-items: center; gap: 8px; align-self: stretch; padding-right: 14px;
+    border-right: 1px solid var(--panel-line); color: var(--muted); text-decoration: none;
+    font: 500 13px var(--font-data); letter-spacing: 0.08em;
+  }
+  .home:hover { color: var(--fg); }
+  .home img { width: 22px; height: auto; display: block; }
+  .brand { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.01em; }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  label.sel { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  select, button {
+    font: 500 13px var(--font-ui); color: var(--fg); background: transparent;
+    border: 1px solid var(--panel-line); border-radius: 6px; padding: 6px 10px; cursor: pointer;
+  }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  button:hover, select:hover { border-color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .toggles { display: flex; gap: 10px; font-size: 12px; color: var(--muted); }
+  .toggles label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+  /* Beta notice: its own row along the bottom of the bar */
+  .notice {
+    flex-basis: 100%; margin: 0; padding-top: 7px; border-top: 1px solid var(--panel-line);
+    font-size: 12px; line-height: 1.45; color: var(--muted);
+  }
+  .notice b { margin-right: 6px; font: 600 11px var(--font-data); letter-spacing: 0.08em; color: var(--warn); }
+
+  .readout {
+    position: absolute; left: max(16px, env(safe-area-inset-left, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px; display: grid; gap: 4px; font: 12px var(--font-data);
+    font-variant-numeric: tabular-nums; max-width: calc(100% - 32px);
+  }
+  .readout .row { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .pill {
+    font: 600 11px var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; color: var(--muted);
+  }
+  .pill[data-state="velocity"] { color: var(--ok); }
+  .pill[data-state="fixstand"] { color: var(--warn); }
+  .muted { color: var(--muted); }
+  #cmd-readout { color: var(--muted); overflow-wrap: anywhere; }
+
+  .legend {
+    position: absolute; right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px; font-size: 12px; max-width: 290px;
+  }
+  .legend summary { cursor: pointer; font-weight: 600; }
+  .legend dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 8px 0 2px; }
+  .legend dt { font: 500 11px var(--font-data); color: var(--accent); white-space: nowrap; }
+  .legend dd { margin: 0; color: var(--muted); }
+  .legend p { margin: 6px 0 0; color: var(--muted); }
+
+  #sticks { position: absolute; inset: auto 0 calc(84px + env(safe-area-inset-bottom, 0px)) 0; pointer-events: none; display: none; }
+  @media (pointer: coarse) { #sticks { display: block; } .legend { display: none; } }
+  .tkeys { position: absolute; bottom: 0; display: grid; gap: 6px; justify-items: center; pointer-events: auto; }
+  .tkeys-left { left: max(20px, env(safe-area-inset-left, 0px)); }
+  .tkeys-right { right: max(20px, env(safe-area-inset-right, 0px)); }
+  .tkey-row { display: flex; gap: 6px; }
+  .tkey {
+    width: 56px; height: 56px; padding: 0; border-radius: 10px; touch-action: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    font: 600 18px var(--font-data); color: var(--fg);
+    background: var(--panel); border: 1px solid var(--panel-line);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .tkey[data-on] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+  /* "Hold W" hint while the robot faces a vault wall less than 3 m away */
+  .hint {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px;
+    font: 600 14px var(--font-ui); white-space: nowrap; pointer-events: none;
+  }
+  .hint .key {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px;
+    font: 600 17px var(--font-data); border: 2px solid var(--accent); color: var(--accent);
+    animation: hint-pulse 0.9s ease-in-out infinite alternate;
+  }
+  .hint[data-held] .key { background: var(--accent); color: var(--bg); animation: none; }
+  @keyframes hint-pulse { from { box-shadow: 0 0 0 0 transparent; } to { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); } }
+  .tkey[data-hint]:not([data-on]) { border: 2px solid var(--accent); color: var(--accent); }
+
+  #loading {
+    position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg);
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  }
+  .load-card { width: min(420px, 100%); padding: 20px; display: grid; gap: 10px; }
+  .load-card h2 { margin: 0; font-size: 18px; text-wrap: balance; }
+  .load-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .track { height: 4px; border-radius: 2px; background: var(--panel-line); overflow: hidden; }
+  #load-bar { height: 100%; width: 2%; background: var(--accent); transition: width 0.2s; }
+  #error { color: var(--warn); font-size: 13px; }
+  /* HNB keeps the ACP runtime, but uses a compact benchmark UI. */
+  #btn-tips, .legend, #tutorial { display: none !important; }
+  .bar { display: none !important; }
+  .readout { display: none !important; }
+  .hnb-title {
+    position: fixed; z-index: 3; top: 14px; left: 50%; transform: translateX(-50%);
+    color: var(--fg); font: 600 15px var(--font-ui); letter-spacing: 0.12em;
+    pointer-events: none;
+  }
+  #loading .load-card p:not(#load-text), #loading .track { display: none; }
+  #loading #error { display: block; }
+  #loading .load-card { width: auto; padding: 16px 22px; }
+  #loading .load-card h2 { font-size: 15px; font-weight: 500; }
+
+  .tut {
+    position: absolute; inset: 0; z-index: 10; display: grid; place-items: center;
+    background: rgba(8, 14, 20, 0.55);
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+             max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .tut-card { width: min(720px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 12px; padding: 16px; }
+  .tut-media { aspect-ratio: 16 / 10; max-height: 55vh; border-radius: 6px; overflow: hidden; background: #0d1620; }
+  .tut-media video, .tut-media img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .tut-step { margin: 0; font: 500 11px var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+  .tut-card h2 { margin: 2px 0 4px; font-size: 18px; text-wrap: balance; }
+  .tut-card p.tut-text { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 60ch; }
+  .tut-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .tut-nav { justify-content: flex-end; }
+  .tut-nav button:disabled { opacity: 0.4; cursor: default; }
+  .tut-nav .primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .tut-dots { display: flex; gap: 6px; justify-content: center; }
+  .tut-dot { width: 10px; height: 10px; padding: 0; border-radius: 50%; background: var(--panel-line); border: none; }
+  .tut-dot[aria-current="true"] { background: var(--accent); }
+
+  @media (max-width: 640px) {
+    .bar { top: 8px; padding: 8px; }
+    .brand p { display: none; }
+    .toggles { width: 100%; }
+    .readout { right: max(16px, env(safe-area-inset-right, 0px)); max-width: none; }
+    .legend { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  }
+  @media (prefers-reduced-motion: reduce) { #load-bar { transition: none; } .hint .key { animation: none; } }
+</style>
 </head>
 <body>
-  <div id="app">
-    <div id="view"></div>
-    <header class="panel"><strong>Humanoid Navigation Benchmark</strong><button id="reset">Reset</button><button id="pause">Pause / Resume</button></header>
-    <div id="status" class="panel">starting</div>
-    <div id="loading" class="panel">Loading MuJoCo, G1 and the navigation map…</div>
+<div id="app">
+  <div id="view"></div>
+  <div class="hnb-title">HUMANOID NAV BENCH</div>
+
+  <header class="bar panel">
+    <a class="home" href="../index.html" aria-label="Back to the project page"><img src="../static/images/logo.svg" alt="" aria-hidden="true">ACP</a>
+    <div class="brand">
+      <h1>Unitree G1 parkour policy</h1>
+      <p>MuJoCo in the browser · contact-planner policy at 50 Hz · 23 DoF</p>
+    </div>
+    <div class="controls">
+      <label class="sel" for="scene-select">Course <select id="scene-select"></select></label>
+      <button id="btn-reset" type="button" title="Backspace">Reset</button>
+      <button id="btn-pause" type="button" aria-pressed="false" title="Space">Pause</button>
+      <button id="btn-step" type="button" title="One policy step (0.02 s) while paused · ." hidden>Step</button>
+      <button id="btn-follow" type="button" aria-pressed="true" title="C">Follow camera</button>
+    </div>
+    <div class="toggles">
+      <label><input id="opt-scan" type="checkbox" checked> Height scan</label>
+      <label><input id="opt-contacts" type="checkbox" checked> Planned contacts</label>
+      <label><input id="opt-goal" type="checkbox" checked> Goal</label>
+    </div>
+    <p class="notice"><b>BETA</b>The browser simulation behaves slightly differently from our MuJoCo, Isaac Lab and real-robot runs, and the joystick-style controls only approximate the goal commands used in training.</p>
+  </header>
+
+  <section class="readout panel" aria-live="polite">
+    <div class="row"><span id="fsm-state" class="pill" data-state="none">Starting</span>
+      <span>sim <span id="sim-time">0.0 s</span></span><span class="muted">speed <span id="sim-rtf">1.00x</span></span></div>
+    <div id="cmd-readout">stick fwd 0.00  side 0.00  turn 0.00</div>
+  </section>
+
+  <details class="legend panel" open>
+    <summary>Controls</summary>
+    <dl>
+      <dt>W · S / ↑ ↓</dt><dd>move the goal forward or back</dd>
+      <dt>A · D</dt><dd>move the goal left or right (not while moving forward, back or turning)</dd>
+      <dt id="legend-turn">Q · E / ← →</dt><dd id="legend-turn-dd">turn the goal heading</dd>
+      <dt>Gamepad</dt><dd>left stick goal, right stick turn</dd>
+      <dt>Backspace</dt><dd>reset: robot lies face down, FixStand 1 s, then the policy stands it up (about 2 s; controls wait for it)</dd>
+      <dt>F · V · P</dt><dd>FixStand · policy · passive, as in the controller terminal</dd>
+      <dt>R (hold)</dt><dd>turn the camera behind the robot's heading</dd>
+      <dt>C · Space</dt><dd>follow camera on / off · pause</dd>
+      <dt>. (paused)</dt><dd>one policy step (0.02 s), also the Step button</dd>
+    </dl>
+    <p>The camera follows the robot's position and keeps its view direction. Drag to orbit.</p>
+  </details>
+
+  <div id="sticks"></div>
+  <div id="vault-hint" class="hint panel" role="status" hidden><span class="key" aria-hidden="true">W</span><span>Face the wall and hold forward to vault</span></div>
+
+  <div id="tutorial" class="tut" role="dialog" aria-modal="true" aria-labelledby="tut-title" hidden>
+    <div class="tut-card panel">
+      <div class="tut-media">
+        <video id="tut-video" muted loop playsinline preload="auto"></video>
+        <img id="tut-image" alt="" hidden>
+      </div>
+      <div>
+        <p id="tut-step" class="tut-step">Tip 1 of 4</p>
+        <h2 id="tut-title">Tips</h2>
+        <p id="tut-text" class="tut-text"></p>
+      </div>
+      <div id="tut-dots" class="tut-dots"></div>
+      <div class="tut-nav">
+        <button id="tut-skip" type="button">Skip</button>
+        <button id="tut-prev" type="button">Back</button>
+        <button id="tut-next" type="button" class="primary">Next</button>
+      </div>
+    </div>
   </div>
-  <script type="importmap">
-  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}
-  </script>
-  <script>addEventListener("pagehide", () => navigator.sendBeacon(new URL("__close", location.href), "closed"), { once: true });</script>
-  <script type="module" src="../../js/main.js"></script>
+
+  <div id="loading">
+    <div class="load-card panel">
+      <h2 id="load-text">Loading…</h2>
+      <div class="track"><div id="load-bar"></div></div>
+      <p>About 50 MB on first load: the MuJoCo engine, the robot meshes and the policy network.</p>
+      <p id="error" hidden></p>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+} }
+</script>
+<script type="module" src="../../js/main.js"></script>
 </body>
 </html>
