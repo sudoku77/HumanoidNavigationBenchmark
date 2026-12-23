@@ -1,0 +1,685 @@
+{
+ "generated_from": {
+  "deploy_yaml": "g1_rsl_cpp/robots/g1/config/policy/contact_planner/1030/params/deploy.yaml",
+  "controller_config": "g1_rsl_cpp/robots/g1/config/config.yaml",
+  "sim_config": "unitree_mujoco/simulate/config.yaml"
+ },
+ "scenes": [
+  {
+   "file": "g1/terrain.xml",
+   "label": "Boxes + vault walls",
+   "onnx": "policy_zc2.onnx",
+   "config": {
+    "joystick": {
+     "stall_on_top": {
+      "enabled": true,
+      "min_height_m": 0.3,
+      "stand_height_m": 0.65,
+      "stand_hold_s": 0.5,
+      "land_drop_m": 0.3,
+      "edge_drop_m": 0.3,
+      "edge_wait_s": 0.5,
+      "edge_ahead_m": 0.7
+     },
+     "vault_stall": {
+      "enabled": true,
+      "stand_height_m": 0.65,
+      "stand_hold_s": 0.5,
+      "clear_m": 0.3
+     }
+    }
+   }
+  },
+  {
+   "file": "g1/terrain_ladder.xml",
+   "label": "Ladders",
+   "onnx": "policy_zc2.onnx",
+   "config": {
+    "spawn": {
+     "pos": [
+      -6.5,
+      0.0,
+      0.3
+     ],
+     "quat": [
+      0.707107,
+      0.0,
+      0.707107,
+      0.0
+     ]
+    },
+    "joystick": {
+     "stall_on_top": {
+      "enabled": true,
+      "min_height_m": 0.3,
+      "stand_height_m": 0.65,
+      "stand_hold_s": 0.8,
+      "land_drop_m": 0.3,
+      "edge_drop_m": 0.3,
+      "edge_wait_s": 0.5,
+      "edge_ahead_m": 0.5,
+      "top_release_s": 0.3,
+      "top_stand_hold_s": 0.5
+     },
+     "ladder": {
+      "enabled": true,
+      "before_m": 0.8,
+      "after_m": 0.3,
+      "side_m": 0.3,
+      "hide_rungs_on_top": true
+     }
+    }
+   }
+  },
+  {
+   "file": "g1/terrain_stepping_stones.xml",
+   "label": "Stepping stones",
+   "hidden": true,
+   "onnx": "policy_walk_climb_getup.onnx",
+   "config": {
+    "spawn": {
+     "pos": [-4.5, 0.0, 0.793],
+     "quat": [1.0, 0.0, 0.0, 0.0]
+    },
+    "fsm": {
+     "auto_passive_at": 0.0,
+     "auto_fixstand_at": 0.0,
+     "auto_velocity_at": 0.0,
+     "reset_hold_s": 0.0
+    },
+    "height_scan": {
+     "delay_s": 0.0
+    },
+    "joystick": {
+     "turn_enabled": false,
+     "lateral_enabled": false,
+     "stall_on_top": {
+      "enabled": true,
+      "min_height_m": 0.3,
+      "stand_height_m": 0.65,
+      "stand_hold_s": 0.8,
+      "land_drop_m": 0.3,
+      "edge_drop_m": 0.3,
+      "edge_wait_s": 0.5,
+      "edge_ahead_m": 0.5
+     },
+     "ladder": {
+      "enabled": true,
+      "before_m": 0.8,
+      "after_m": 0.3,
+      "side_m": 0.3,
+      "hide_rungs_on_top": true
+     }
+    },
+    "policy": {
+     "observations": [
+      {
+       "name": "base_ang_vel",
+       "history_length": 5,
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "clip": null,
+       "params": {}
+      },
+      {
+       "name": "projected_gravity",
+       "history_length": 5,
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "clip": null,
+       "params": {}
+      },
+      {
+       "name": "joint_pos_rel",
+       "history_length": 5,
+       "scale": null,
+       "clip": null,
+       "params": {}
+      },
+      {
+       "name": "joint_vel_rel",
+       "history_length": 5,
+       "scale": null,
+       "clip": null,
+       "params": {}
+      },
+      {
+       "name": "last_action",
+       "history_length": 5,
+       "scale": null,
+       "clip": null,
+       "params": {}
+      },
+      {
+       "name": "height_scan",
+       "history_length": 1,
+       "scale": null,
+       "clip": [
+        -1.0,
+        1.0
+       ],
+       "params": {}
+      },
+      {
+       "name": "velocity_commands_global",
+       "history_length": 1,
+       "scale": null,
+       "clip": null,
+       "params": {
+        "command_name": "base_velocity",
+        "frame": "global"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "files": [
+  "g1/g1_29dof.xml",
+  "g1/g1_mocap_markers.xml",
+  "g1/meshes/half_sphere.stl",
+  "g1/meshes/head_link.STL",
+  "g1/meshes/left_ankle_pitch_link.STL",
+  "g1/meshes/left_ankle_roll_link.STL",
+  "g1/meshes/left_elbow_link.STL",
+  "g1/meshes/left_hip_pitch_link.STL",
+  "g1/meshes/left_hip_roll_link.STL",
+  "g1/meshes/left_hip_yaw_link.STL",
+  "g1/meshes/left_knee_link.STL",
+  "g1/meshes/left_rubber_hand.STL",
+  "g1/meshes/left_shoulder_pitch_link.STL",
+  "g1/meshes/left_shoulder_roll_link.STL",
+  "g1/meshes/left_shoulder_yaw_link.STL",
+  "g1/meshes/left_wrist_pitch_link.STL",
+  "g1/meshes/left_wrist_roll_link.STL",
+  "g1/meshes/left_wrist_yaw_link.STL",
+  "g1/meshes/logo_link.STL",
+  "g1/meshes/pelvis.STL",
+  "g1/meshes/pelvis_contour_link.STL",
+  "g1/meshes/right_ankle_pitch_link.STL",
+  "g1/meshes/right_ankle_roll_link.STL",
+  "g1/meshes/right_elbow_link.STL",
+  "g1/meshes/right_hip_pitch_link.STL",
+  "g1/meshes/right_hip_roll_link.STL",
+  "g1/meshes/right_hip_yaw_link.STL",
+  "g1/meshes/right_knee_link.STL",
+  "g1/meshes/right_rubber_hand.STL",
+  "g1/meshes/right_shoulder_pitch_link.STL",
+  "g1/meshes/right_shoulder_roll_link.STL",
+  "g1/meshes/right_shoulder_yaw_link.STL",
+  "g1/meshes/right_wrist_pitch_link.STL",
+  "g1/meshes/right_wrist_roll_link.STL",
+  "g1/meshes/right_wrist_yaw_link.STL",
+  "g1/meshes/torso_link.STL",
+  "g1/meshes/waist_roll_link.STL",
+  "g1/meshes/waist_support_link.STL",
+  "g1/meshes/waist_yaw_link.STL",
+  "g1/terrain.xml",
+  "g1/terrain_ladder.xml",
+  "g1/terrain_stepping_stones.xml"
+ ],
+ "motor_names": [
+  "left_hip_pitch",
+  "left_hip_roll",
+  "left_hip_yaw",
+  "left_knee",
+  "left_ankle_pitch",
+  "left_ankle_roll",
+  "right_hip_pitch",
+  "right_hip_roll",
+  "right_hip_yaw",
+  "right_knee",
+  "right_ankle_pitch",
+  "right_ankle_roll",
+  "waist_yaw",
+  "waist_roll",
+  "waist_pitch",
+  "left_shoulder_pitch",
+  "left_shoulder_roll",
+  "left_shoulder_yaw",
+  "left_elbow",
+  "left_wrist_roll",
+  "left_wrist_pitch",
+  "left_wrist_yaw",
+  "right_shoulder_pitch",
+  "right_shoulder_roll",
+  "right_shoulder_yaw",
+  "right_elbow",
+  "right_wrist_roll",
+  "right_wrist_pitch",
+  "right_wrist_yaw"
+ ],
+ "policy": {
+  "onnx": "policy.onnx",
+  "step_dt": 0.02,
+  "joint_ids_map": [
+   0,
+   6,
+   12,
+   1,
+   7,
+   13,
+   2,
+   8,
+   14,
+   3,
+   9,
+   15,
+   22,
+   4,
+   10,
+   16,
+   23,
+   5,
+   11,
+   17,
+   24,
+   18,
+   25
+  ],
+  "stiffness": [
+   88,
+   139,
+   88,
+   139,
+   35,
+   35,
+   88,
+   139,
+   88,
+   139,
+   35,
+   35,
+   88,
+   50,
+   50,
+   35,
+   40,
+   40,
+   40,
+   20,
+   20,
+   20,
+   35,
+   40,
+   40,
+   40,
+   20,
+   20,
+   20
+  ],
+  "damping": [
+   2,
+   3,
+   2,
+   3,
+   0.8,
+   0.8,
+   2,
+   3,
+   2,
+   3,
+   0.8,
+   0.8,
+   2,
+   1,
+   1,
+   0.8,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   0.8,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "default_joint_pos": [
+   -0.3,
+   0.0,
+   0.0,
+   0.62,
+   -0.33,
+   0.0,
+   -0.3,
+   0.0,
+   0.0,
+   0.62,
+   -0.33,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.35,
+   0.16,
+   0.0,
+   0.3,
+   0.0,
+   0.0,
+   0.0,
+   0.35,
+   -0.16,
+   0.0,
+   0.3,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "action_scale": [
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25,
+   0.25
+  ],
+  "action_clip": null,
+  "command_ranges": {
+   "lin_vel_x": [
+    -1.0,
+    1.0
+   ],
+   "lin_vel_y": [
+    -1.0,
+    1.0
+   ],
+   "ang_vel_z": [
+    -0.7,
+    0.7
+   ],
+   "heading": null
+  },
+  "command_ranges_deploy": {
+   "lin_vel_x": [
+    0.0,
+    1.0
+   ],
+   "lin_vel_y": [
+    -1.0,
+    1.0
+   ],
+   "ang_vel_z": [
+    -0.5,
+    0.5
+   ],
+   "heading": null
+  },
+  "observations": [
+   {
+    "name": "base_ang_vel",
+    "history_length": 5,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "clip": null,
+    "params": {}
+   },
+   {
+    "name": "projected_gravity",
+    "history_length": 5,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "clip": null,
+    "params": {}
+   },
+   {
+    "name": "joint_pos_rel",
+    "history_length": 5,
+    "scale": null,
+    "clip": null,
+    "params": {}
+   },
+   {
+    "name": "joint_vel_rel",
+    "history_length": 5,
+    "scale": null,
+    "clip": null,
+    "params": {}
+   },
+   {
+    "name": "last_action",
+    "history_length": 5,
+    "scale": null,
+    "clip": null,
+    "params": {}
+   },
+   {
+    "name": "height_scan",
+    "history_length": 1,
+    "scale": null,
+    "clip": null,
+    "params": {}
+   },
+   {
+    "name": "velocity_commands_global_heading",
+    "history_length": 1,
+    "scale": null,
+    "clip": null,
+    "params": {
+     "command_name": "base_velocity",
+     "frame": "global",
+     "heading_control_stiffness": 0.5,
+     "init_heading_w": 0.0,
+     "reset_jump_m": 0.5,
+     "yaw_rate_limit": 1.0
+    }
+   }
+  ]
+ },
+ "fsm": {
+  "passive_kd": [
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0,
+   3.0
+  ],
+  "fixstand_kp": [
+   100.0,
+   100.0,
+   100.0,
+   150.0,
+   40.0,
+   40.0,
+   100.0,
+   100.0,
+   100.0,
+   150.0,
+   40.0,
+   40.0,
+   200.0,
+   200.0,
+   200.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0,
+   40.0
+  ],
+  "fixstand_kd": [
+   2.0,
+   2.0,
+   2.0,
+   4.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   4.0,
+   2.0,
+   2.0,
+   5.0,
+   5.0,
+   5.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0,
+   10.0
+  ],
+  "fixstand_ts": [
+   0.0,
+   3.0
+  ],
+  "fixstand_q": [
+   -0.1,
+   0.0,
+   0.0,
+   0.3,
+   -0.2,
+   0.0,
+   -0.1,
+   0.0,
+   0.0,
+   0.3,
+   -0.2,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.25,
+   0.0,
+   0.97,
+   1.5708,
+   0.0,
+   0.0,
+   0.0,
+   -0.25,
+   0.0,
+   0.97,
+   -1.5708,
+   0.0,
+   0.0
+  ],
+  "auto_passive_at": 0.5,
+  "auto_fixstand_at": 1.5,
+  "auto_velocity_at": 4.5,
+  "reset_hold_s": 1.0,
+  "standup_lock_s": 2.0,
+  "standup_lock_max_s": 6.0
+ },
+ "joystick": {
+  "smooth": 0.03,
+  "deadzone": 0.01,
+  "update_hz": 1000,
+  "turn_enabled": true,
+  "touch_turn_keys": false,
+  "turn_min_upright": 0.9,
+  "centerline": {
+   "enabled": true,
+   "gain": 1.0
+  },
+  "reverse_via_zero": true,
+  "dynamic_lock": {
+   "enabled": true,
+   "air_s": 0.1,
+   "release_s": 0.3,
+   "drop_ahead": {
+    "enabled": true,
+    "ahead_m": 0.5,
+    "drop_m": 0.3
+   }
+  },
+  "vault_hint": {
+   "enabled": true,
+   "distance_m": 3.0,
+   "max_angle_deg": 30
+  }
+ },
+ "height_scan": {
+  "x_min": -0.8,
+  "x_max": 0.8,
+  "y_min": -0.5,
+  "y_max": 0.5,
+  "resolution": 0.1,
+  "delay_s": 0.06,
+  "ray_offset": 5.0,
+  "obs_offset": 0.5,
+  "idle_flat_cmd": 0.05,
+  "idle_flat_below_m": 1.0
+ }
+}

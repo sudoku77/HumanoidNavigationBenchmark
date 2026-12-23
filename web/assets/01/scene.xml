@@ -797,7 +797,7 @@
     <geom name="/World/envs/env_0/Map/Collisions/Obstacles/Convex_00323_360" pos="0 0 0" quat="1 0 0 0" type="mesh" friction="1 0.005 0.0001" solref="0.02" solimp="0.9 0.95 0.001" gap="0.01" mesh="newton_mesh_323" />
     <geom name="/World/envs/env_0/Map/Collisions/Obstacles/Convex_00324_361" pos="0 0 0" quat="1 0 0 0" type="mesh" friction="1 0.005 0.0001" solref="0.02" solimp="0.9 0.95 0.001" gap="0.01" mesh="newton_mesh_324" />
     <body name="pelvis" pos="-10.149999618530273 1.5499999523162842 0.7319999933242798" quat="1 0 0 0">
-      <site name="imu" size="0.01" pos="0.0 0.0 0.0" />
+      <site name="imu_site" size="0.01" pos="0.0 0.0 0.0" />
       <inertial pos="0 0 -0.07605" quat="1 0 -0.000399148 0" mass="3.813" diaginertia="0.010549 0.0093089 0.0079184" />
       <joint name="floating_base_joint" type="free" limited="false" actuatorfrclimited="false" />
       <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 0.2 0.2 1" mesh="pelvis" />
@@ -992,6 +992,11 @@
       </body>
     </body>
   </worldbody>
+  <sensor>
+    <framequat name="imu_quat" objtype="site" objname="imu_site" />
+    <gyro name="imu_gyro" site="imu_site" />
+    <framepos name="frame_pos" objtype="site" objname="imu_site" />
+  </sensor>
   <actuator>
     <motor name="left_hip_pitch" joint="left_hip_pitch_joint" ctrlrange="-88 88" />
     <motor name="left_hip_roll" joint="left_hip_roll_joint" ctrlrange="-88 88" />
