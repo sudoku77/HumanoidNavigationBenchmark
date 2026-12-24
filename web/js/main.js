@@ -51,8 +51,8 @@ function mkdirs(FS, path) {
 
 async function main() {
   setProgress('Loading configuration', 0.02);
-  const assetRoot = new URL('../../assets/01/', import.meta.url);
-  const vendorRoot = new URL('../../vendor/', import.meta.url);
+  const assetRoot = new URL('../assets/01/', import.meta.url);
+  const vendorRoot = new URL('../vendor/', import.meta.url);
   const cfg = await (await fetch(new URL('acp-config.json', assetRoot))).json();
   cfg.files = ['scene.xml', ...(
     await (await fetch(new URL('config.json', assetRoot))).json()
