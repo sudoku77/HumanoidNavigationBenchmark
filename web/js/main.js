@@ -1,4 +1,4 @@
-import loadMujoco from "https://cdn.jsdelivr.net/npm/@mujoco/mujoco@3.17.0/mujoco.js";
+import loadMujoco from "https://cdn.jsdelivr.net/npm/@mujoco/mujoco@3.16.0/mujoco.js";
 import { Controller } from "./controller.js";
 import { Renderer } from "./render.js";
 import { Sim } from "./sim.js";
